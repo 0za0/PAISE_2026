@@ -16,4 +16,26 @@ Innerhalb des Semesters entsteht ein spielbares Browser-Spiel (MVP), das den kom
 Weitere Mechaniken (Incidents, Energie, Achievements, Prestige …) sind priorisiert und werden nur bei verbleibender Zeit umgesetzt.
 
 
+## Entwicklung
+
+Voraussetzung: Node.js 22.12+.
+
+```bash
+npm install
+npm run dev      # Entwicklungsserver auf http://localhost:5173
+npm test         # Unit-Tests (Spiellogik, Speichern, Formatierung)
+npm run build    # Typecheck + Produktions-Build nach dist/
+```
+
+Struktur:
+
+- `src/game/config.ts`: alle Balancing-Werte (Generatoren, Upgrades, Debt-Schwellen, Achievements)
+- `src/game/engine.ts`: reine Spiellogik ohne UI, mit Zeit als Parameter (testbar)
+- `src/game/persistence.ts`: versionierter Spielstand in `localStorage` inkl. Validierung
+- `src/game/useGame.ts`: React-Controller (Tick, Autosave, Offline-Fortschritt)
+- `src/components/`: UI
+
+## Hosting
+
+Statisch auf Cloudflare Workers (Free Plan, 0 €). Anleitung: [`docs/deployment.md`](docs/deployment.md).
 
