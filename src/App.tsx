@@ -4,6 +4,7 @@ import { Editor } from './components/Editor';
 import { GeneratorShop } from './components/GeneratorShop';
 import { NoticeDialog } from './components/NoticeDialog';
 import { ResourceBar } from './components/ResourceBar';
+import { StatusBar } from './components/StatusBar';
 import { AchievementToasts } from './components/Toasts';
 import { UpgradeShop } from './components/UpgradeShop';
 import { clickPower } from './game/engine';
@@ -35,25 +36,13 @@ export function App() {
           <Achievements state={state} />
         </div>
       </main>
-      <footer className="status-bar">
-        <span>
-          {!game.storageAvailable
-            ? '⚠ Speichern nicht verfügbar'
-            : game.saveStatus === null
-              ? 'Autosave alle 10 s'
-              : game.saveStatus.ok
-                ? `Gespeichert ${new Date(game.saveStatus.at).toLocaleTimeString('de-DE')}`
-                : '⚠ Speichern fehlgeschlagen'}
-        </span>
-        <span className="status-actions">
-          <button type="button" className="link-btn" onClick={game.save} disabled={!game.storageAvailable}>
-            Jetzt speichern
-          </button>
-          <button type="button" className="link-btn link-danger" onClick={handleReset}>
-            Spielstand zurücksetzen
-          </button>
-        </span>
-      </footer>
+      <StatusBar
+        state={state}
+        saveStatus={game.saveStatus}
+        storageAvailable={game.storageAvailable}
+        onSave={game.save}
+        onReset={handleReset}
+      />
       <AchievementToasts unlocked={state.achievements} />
       {game.notice && <NoticeDialog notice={game.notice} onClose={game.dismissNotice} />}
     </div>

@@ -29,3 +29,11 @@ Opus 5.5 (High)
 - Erstaunlich Gut
 - Besonders hilfreich beim Umformulieren und Strukturieren von bestehendem Text
 - Die Ergebnisse müssen trotzdem gegengelesen werden, da die KI Annahmen treffen kann, die nicht im Original stehen
+
+
+## Implementation
+Kleine Funktionen selber geschrieben mainly game loop etc.
+Da viel context gegeben war, konnte claude
+Stack war schon vorgegeben
+Setup docs wurden von KI auch raffiniert (ist eigentlich nur npm run dev, gibt hier nicht viel zu sagen aber wir wollten auch auf cloudflare deployen in der zukunft)
+UI war in V1 sehr miserabel, wurde durch KI raffiniert.

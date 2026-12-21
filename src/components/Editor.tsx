@@ -1,5 +1,7 @@
-import { useCallback, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { FileCode2, Keyboard } from 'lucide-react';
+import { memo, useCallback, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { formatNumber } from '../game/format';
+import { highlight } from './highlight';
 
 const SNIPPETS = [
   'const answer = await ai.generate("make it work");',
@@ -22,7 +24,8 @@ const SNIPPETS = [
   'import { everything } from "node_modules";',
 ];
 
-const VISIBLE_LINES = 14;
+const HIGHLIGHTED = SNIPPETS.map(highlight);
+const VISIBLE_LINES = 16;
 
 interface Particle {
   id: number;
@@ -32,6 +35,40 @@ interface Particle {
 }
 
 let nextParticleId = 0;
+
+/** Code lines only change on click, so they are memoised away from the 10 Hz tick. */
+const CodeLines = memo(function CodeLines({ clicks }: { clicks: number }) {
+  const firstLine = Math.max(0, clicks - VISIBLE_LINES);
+  const lines = Array.from({ length: clicks - firstLine }, (_, i) => firstLine + i);
+  return (
+    <code className="code" aria-hidden>
+      {lines.length === 0 && (
+        <span className="code-line code-placeholder">
+          <span className="gutter" />
+          <span className="code-text">// Klick in den Editor, um deine erste Zeile zu schreiben</span>
+        </span>
+      )}
+      {lines.map((n) => (
+        <span key={n} className={`code-line ${n === clicks - 1 ? 'is-new' : ''}`}>
+          <span className="gutter">{n + 1}</span>
+          <span className="code-text">
+            {HIGHLIGHTED[n % HIGHLIGHTED.length]!.map((t, i) => (
+              <span key={i} className={`tk-${t.kind}`}>
+                {t.text}
+              </span>
+            ))}
+          </span>
+        </span>
+      ))}
+      <span className="code-line is-current">
+        <span className="gutter">{clicks + 1}</span>
+        <span className="code-text">
+          <span className="cursor" />
+        </span>
+      </span>
+    </code>
+  );
+});
 
 export function Editor({
   clicks,
@@ -66,44 +103,44 @@ export function Editor({
     if (event.repeat) event.preventDefault();
   };
 
-  const firstLine = Math.max(0, clicks - VISIBLE_LINES);
-  const lines = Array.from({ length: clicks - firstLine }, (_, i) => firstLine + i);
-
   return (
-    <section className="panel editor-panel" aria-labelledby="editor-title">
-      <div className="panel-tabs">
-        <span id="editor-title" className="tab tab-active">main.ts</span>
-        <span className="tab-hint">Klicke, um Code zu schreiben</span>
+    <section className="window" aria-label="Editor">
+      <div className="window-bar">
+        <span className="window-dots" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </span>
+        <div className="window-tabs">
+          <span className="window-tab is-active">
+            <FileCode2 size={13} aria-hidden /> main.ts
+          </span>
+          <span className="window-tab">
+            <FileCode2 size={13} aria-hidden /> legacy_final_v2.js
+          </span>
+        </div>
+        <span className="window-meta">TypeScript</span>
       </div>
       <button type="button" className="editor" onClick={handleClick} onKeyDown={handleKeyDown}>
         <span className="sr-only">Code schreiben (+{formatNumber(power)} Tokens)</span>
-        <code className="editor-code" aria-hidden>
-          {lines.length === 0 && (
-            <span className="code-line code-placeholder">
-              <span className="line-no" />
-              <span>// Klick hier, um deine erste Zeile Code zu schreiben</span>
-            </span>
-          )}
-          {lines.map((n) => (
-            <span key={n} className="code-line">
-              <span className="line-no">{n + 1}</span>
-              <span>{SNIPPETS[n % SNIPPETS.length]}</span>
-            </span>
-          ))}
-          <span className="code-line">
-            <span className="line-no">{clicks + 1}</span>
-            <span className="cursor" />
-          </span>
-        </code>
+        <CodeLines clicks={clicks} />
+        <span className="editor-cta" aria-hidden>
+          <Keyboard size={16} />
+          Klicken, um Code zu schreiben
+          <span className="editor-cta-value">+{formatNumber(power)}</span>
+        </span>
         {particles.map((p) => (
           <span
             key={p.id}
             className="particle"
             style={{ left: p.x, top: p.y }}
             aria-hidden
-            onAnimationEnd={() => setParticles((current) => current.filter((c) => c.id !== p.id))}
+            onAnimationEnd={(e) => {
+              if (e.target === e.currentTarget) setParticles((current) => current.filter((c) => c.id !== p.id));
+            }}
           >
-            {p.text}
+            <span className="particle-ring" />
+            <span className="particle-text">{p.text}</span>
           </span>
         ))}
       </button>

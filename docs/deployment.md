@@ -9,6 +9,7 @@ The game is a static site (ADR 001/002). Hosting is **Cloudflare Workers with st
 | Layer | Choice | Where |
 |---|---|---|
 | UI | React 19 + TypeScript (strict) | `src/components/`, `src/App.tsx` |
+| Icons & fonts | lucide-react (tree-shaken), Inter + JetBrains Mono self-hosted via Fontsource (no external font CDN, CSP stays `'self'`) | `src/components/theme.ts`, `src/main.tsx` |
 | Controller / store | `useReducer` hook, tick + autosave | `src/game/useGame.ts` |
 | Game engine | Pure TypeScript functions, time passed in explicitly | `src/game/engine.ts` |
 | Balancing config | One data file, values from `mvp.md` | `src/game/config.ts` |
@@ -18,7 +19,7 @@ The game is a static site (ADR 001/002). Hosting is **Cloudflare Workers with st
 | Hosting | Cloudflare Workers static assets | `wrangler.jsonc`, `public/_headers` |
 | CI | GitHub Actions: typecheck, test, build | `.github/workflows/ci.yml` |
 
-Bundle: ~80 KB gzipped JS + ~3 KB CSS. After the first load the game makes no network requests.
+Bundle: ~84 KB gzipped JS + ~9 KB CSS; browsers fetch only the Latin font subsets (~90 KB, cached for a year). After the first load the game makes no network requests.
 
 ## Local development
 

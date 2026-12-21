@@ -25,6 +25,7 @@ export type UpgradeEffect =
 export interface UpgradeDefinition {
   id: UpgradeId;
   name: string;
+  /** Flavour text; the mechanical effect is rendered from `effect`. */
   description: string;
   price: number;
   effect: UpgradeEffect;

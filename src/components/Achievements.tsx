@@ -1,24 +1,35 @@
+import { Lock, Trophy } from 'lucide-react';
 import { ACHIEVEMENTS } from '../game/config';
 import type { GameState } from '../game/types';
+import { ACHIEVEMENT_ICON } from './theme';
 
 export function Achievements({ state }: { state: GameState }) {
+  const count = state.achievements.length;
   return (
-    <section className="panel" aria-labelledby="achievements-title">
-      <h2 id="achievements-title" className="panel-title">
-        Achievements
-        <span className="muted small">
-          {state.achievements.length} / {ACHIEVEMENTS.length}
+    <section className="card" aria-labelledby="achievements-title">
+      <header className="card-head">
+        <h2 id="achievements-title">
+          <Trophy size={15} aria-hidden /> Achievements
+        </h2>
+        <span className="card-meta">
+          {count} / {ACHIEVEMENTS.length}
         </span>
-      </h2>
-      <ul className="achievement-list">
+      </header>
+      <div className="mini-progress" aria-hidden>
+        <span style={{ width: `${(count / ACHIEVEMENTS.length) * 100}%` }} />
+      </div>
+      <ul className="badges">
         {ACHIEVEMENTS.map((a) => {
           const unlocked = state.achievements.includes(a.id);
+          const Icon = unlocked ? ACHIEVEMENT_ICON[a.id] : Lock;
           return (
-            <li key={a.id} className={`achievement ${unlocked ? 'achievement-unlocked' : ''}`}>
-              <span className="achievement-icon" aria-hidden>{unlocked ? '✓' : '·'}</span>
-              <span>
-                <span className="achievement-name">{unlocked ? a.name : '???'}</span>
-                <span className="achievement-desc">{a.description}</span>
+            <li key={a.id} className="badge" data-unlocked={unlocked}>
+              <span className="badge-icon" aria-hidden>
+                <Icon size={16} />
+              </span>
+              <span className="badge-text">
+                <span className="badge-name">{unlocked ? a.name : 'Gesperrt'}</span>
+                <span className="badge-desc">{a.description}</span>
               </span>
             </li>
           );
