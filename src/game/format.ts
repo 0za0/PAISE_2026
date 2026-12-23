@@ -19,8 +19,10 @@ function floorTo(value: number, decimals: number): number {
  * Values below one million are shown in full; larger values use short suffixes.
  */
 export function formatNumber(value: number): string {
-  if (!Number.isFinite(value)) return '∞';
+  // NaN means a calculation went wrong; show it as unknown rather than as "∞" (bug B-05).
+  if (Number.isNaN(value)) return '–';
   const sign = value < 0 ? '−' : '';
+  if (!Number.isFinite(value)) return `${sign}∞`;
   const abs = Math.abs(value);
   if (abs < 1) return sign + upToTwoDecimals.format(floorTo(abs, 2));
   if (abs < 100) return sign + oneDecimal.format(floorTo(abs, 1));
@@ -36,6 +38,7 @@ export function formatPercent(fraction: number): string {
 
 /** "45 s", "3 min 20 s", "2 h 5 min". */
 export function formatDuration(ms: number): string {
+  if (!Number.isFinite(ms)) return '–';
   const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
   const h = Math.floor(totalSeconds / 3600);
   const m = Math.floor((totalSeconds % 3600) / 60);

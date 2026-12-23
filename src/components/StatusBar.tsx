@@ -1,6 +1,7 @@
 import { CircleCheck, GitBranch, Hammer, RotateCcw, Save, TriangleAlert } from 'lucide-react';
-import { DEBT_THRESHOLDS } from '../game/config';
-import { currentDebtThreshold, isRefactoring } from '../game/engine';
+import { DEBT_THRESHOLDS, SAVE } from '../game/config';
+import { currentDebtThreshold, debtLevel, isRefactoring } from '../game/engine';
+import { formatDuration } from '../game/format';
 import type { GameState } from '../game/types';
 import type { SaveStatus } from '../game/useGame';
 
@@ -19,11 +20,11 @@ export function StatusBar({
   onReset: () => void;
 }) {
   const level = currentDebtThreshold(state.debt);
-  const levelIndex = level ? DEBT_THRESHOLDS.indexOf(level) + 1 : 0;
+  const levelIndex = debtLevel(state.debt);
   const refactoring = isRefactoring(state, state.lastSimulatedAt);
-  const tone = refactoring ? 'refactor' : levelIndex >= 3 ? 'critical' : levelIndex >= 2 ? 'warning' : 'default';
+  const tone = refactoring ? 'refactor' : levelIndex >= DEBT_THRESHOLDS.length ? 'critical' : levelIndex >= 2 ? 'warning' : 'default';
 
-  let saveText = 'Autosave alle 10 s';
+  let saveText = `Autosave alle ${formatDuration(SAVE.autosaveIntervalMs)}`;
   if (!storageAvailable) saveText = 'Speichern nicht verfügbar';
   else if (saveStatus) {
     saveText = saveStatus.ok

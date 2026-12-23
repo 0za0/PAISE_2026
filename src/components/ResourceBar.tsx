@@ -1,7 +1,6 @@
 import { Bug, CodeXml, Gem, MousePointerClick, Zap, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { DEBT_THRESHOLDS } from '../game/config';
-import { clickPower, currentDebtThreshold, effectiveTps, productionMultiplier } from '../game/engine';
+import { clickPower, debtLevel, effectiveTps, productionMultiplier } from '../game/engine';
 import { formatNumber, formatPercent } from '../game/format';
 import type { GameState } from '../game/types';
 import { DEBT_LEVEL_COLORS, accent } from './theme';
@@ -41,8 +40,7 @@ export function ResourceBar({ state }: { state: GameState }) {
   const now = state.lastSimulatedAt;
   const tps = effectiveTps(state, now);
   const multiplier = productionMultiplier(state, now);
-  const level = currentDebtThreshold(state.debt);
-  const levelIndex = level ? DEBT_THRESHOLDS.indexOf(level) + 1 : 0;
+  const levelIndex = debtLevel(state.debt);
 
   return (
     <header className="topbar">

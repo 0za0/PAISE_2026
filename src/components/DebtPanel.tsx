@@ -3,6 +3,7 @@ import { DEBT_THRESHOLDS, REFACTOR } from '../game/config';
 import {
   canRefactor,
   currentDebtThreshold,
+  debtLevel,
   debtPerSecond,
   isRefactoring,
   nextDebtThreshold,
@@ -32,6 +33,9 @@ const ZONES: Zone[] = [
   color: DEBT_LEVEL_COLORS[Math.min(i, DEBT_LEVEL_COLORS.length - 1)] ?? '#f87171',
 }));
 
+/** Sprint penalty as text, derived from config (review R-10): "−50 %". */
+const PRODUCTION_PENALTY = `−${formatPercent(1 - REFACTOR.productionMultiplier)}`;
+
 function RefactorButton({ state, onRefactor }: { state: GameState; onRefactor: () => void }) {
   const now = state.lastSimulatedAt;
   const blocked = canRefactor(state, now);
@@ -41,7 +45,7 @@ function RefactorButton({ state, onRefactor }: { state: GameState; onRefactor: (
   let mode: 'ready' | 'running' | 'cooldown' | 'idle' = 'ready';
   let Icon = Wrench;
   let title = 'Refactoring Sprint starten';
-  let detail = `−${formatPercent(REFACTOR.debtReduction)} Debt · ${REFACTOR.durationMs / 1000} s halbe Produktion`;
+  let detail = `−${formatPercent(REFACTOR.debtReduction)} Debt · ${REFACTOR.durationMs / 1000} s ${PRODUCTION_PENALTY} Produktion`;
   let progress = 0;
 
   if (running) {
@@ -49,7 +53,7 @@ function RefactorButton({ state, onRefactor }: { state: GameState; onRefactor: (
     Icon = Hammer;
     const remaining = (state.refactor.endsAt ?? now) - now;
     title = 'Refactoring läuft …';
-    detail = `Produktion halbiert · noch ${formatDuration(remaining)}`;
+    detail = `Produktion ${PRODUCTION_PENALTY} · noch ${formatDuration(remaining)}`;
     progress = 1 - remaining / REFACTOR.durationMs;
   } else if (blocked === 'REFACTOR_ON_COOLDOWN') {
     mode = 'cooldown';
@@ -86,7 +90,7 @@ function RefactorButton({ state, onRefactor }: { state: GameState; onRefactor: (
 export function DebtPanel({ state, onRefactor }: { state: GameState; onRefactor: () => void }) {
   const current = currentDebtThreshold(state.debt);
   const next = nextDebtThreshold(state.debt);
-  const levelIndex = current ? DEBT_THRESHOLDS.indexOf(current) + 1 : 0;
+  const levelIndex = debtLevel(state.debt);
   const rate = debtPerSecond(state);
   const color = DEBT_LEVEL_COLORS[levelIndex] ?? DEBT_LEVEL_COLORS[0];
   const secondsToNext = next && rate > 0 ? (next.min - state.debt) / rate : null;
@@ -112,7 +116,7 @@ export function DebtPanel({ state, onRefactor }: { state: GameState; onRefactor:
         role="meter"
         aria-label="Tech-Debt-Stufe"
         aria-valuemin={0}
-        aria-valuemax={ZONES.length}
+        aria-valuemax={ZONES.length - 1}
         aria-valuenow={levelIndex}
         aria-valuetext={current?.label ?? 'Sauber'}
       >
@@ -146,8 +150,9 @@ export function DebtPanel({ state, onRefactor }: { state: GameState; onRefactor:
         </summary>
         <p>
           Jedes Teammitglied erzeugt laufend Tech Debt, KI am meisten. Ab {formatNumber(DEBT_THRESHOLDS[0]?.min ?? 0)}{' '}
-          sinkt deine Produktion stufenweise. Ein Refactoring Sprint halbiert die Debt sofort, dafür arbeitet dein
-          Team {REFACTOR.durationMs / 1000} s lang nur mit halber Kraft. Danach braucht es{' '}
+          sinkt deine Produktion stufenweise. Ein Refactoring Sprint senkt die Debt sofort um{' '}
+          {formatPercent(REFACTOR.debtReduction)}, dafür hat dein Team {REFACTOR.durationMs / 1000} s lang{' '}
+          {PRODUCTION_PENALTY} Produktion. Danach braucht es{' '}
           {formatDuration(REFACTOR.cooldownMs)} Pause bis zum nächsten Sprint.
         </p>
       </details>

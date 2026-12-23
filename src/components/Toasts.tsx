@@ -12,6 +12,9 @@ export function AchievementToasts({ unlocked }: { unlocked: AchievementId[] }) {
   const [toasts, setToasts] = useState<AchievementId[]>([]);
 
   useEffect(() => {
+    // Forget achievements that are no longer unlocked (game reset), so they are
+    // announced again when re-earned (bug B-02).
+    for (const id of seen.current) if (!unlocked.includes(id)) seen.current.delete(id);
     const fresh = unlocked.filter((id) => !seen.current.has(id));
     if (fresh.length === 0) return;
     fresh.forEach((id) => seen.current.add(id));

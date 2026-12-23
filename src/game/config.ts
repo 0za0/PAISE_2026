@@ -59,8 +59,16 @@ export const GENERATORS: readonly GeneratorDefinition[] = [
   },
 ];
 
-export const GENERATOR_BY_ID: Readonly<Record<GeneratorId, GeneratorDefinition>> =
-  Object.fromEntries(GENERATORS.map((g) => [g.id, g])) as Record<GeneratorId, GeneratorDefinition>;
+/**
+ * Builds an id → definition table WITHOUT a prototype, so lookups for keys such as
+ * "constructor" or "__proto__" return undefined instead of Object.prototype members
+ * (bug B-01, docs/testing.md).
+ */
+function lookupTable<K extends string, V extends { id: K }>(items: readonly V[]): Readonly<Record<K, V>> {
+  return Object.freeze(Object.assign(Object.create(null) as Record<K, V>, Object.fromEntries(items.map((i) => [i.id, i]))));
+}
+
+export const GENERATOR_BY_ID = lookupTable<GeneratorId, GeneratorDefinition>(GENERATORS);
 
 export const UPGRADES: readonly UpgradeDefinition[] = [
   {
@@ -86,8 +94,7 @@ export const UPGRADES: readonly UpgradeDefinition[] = [
   },
 ];
 
-export const UPGRADE_BY_ID: Readonly<Record<UpgradeId, UpgradeDefinition>> =
-  Object.fromEntries(UPGRADES.map((u) => [u.id, u])) as Record<UpgradeId, UpgradeDefinition>;
+export const UPGRADE_BY_ID = lookupTable<UpgradeId, UpgradeDefinition>(UPGRADES);
 
 /** Must be sorted ascending by `min`. */
 export const DEBT_THRESHOLDS: readonly DebtThreshold[] = [

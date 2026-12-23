@@ -23,7 +23,10 @@ Voraussetzung: Node.js 22.12+.
 ```bash
 npm install
 npm run dev      # Entwicklungsserver auf http://localhost:5173
-npm test         # Unit-Tests (Spiellogik, Speichern, Formatierung)
+npm test         # Unit-, Komponenten- und Integrationstests (Vitest)
+npm run test:coverage   # mit Coverage-Report und Schwellen
+npm run test:e2e        # MVP-Anwendungsfall im Browser (Playwright, einmalig: npm run test:e2e:install)
+npm run test:mutation   # Mutation Testing (StrykerJS)
 npm run build    # Typecheck + Produktions-Build nach dist/
 ```
 
@@ -34,6 +37,8 @@ Struktur:
 - `src/game/persistence.ts`: versionierter Spielstand in `localStorage` inkl. Validierung
 - `src/game/useGame.ts`: React-Controller (Tick, Autosave, Offline-Fortschritt)
 - `src/components/`: UI
+
+Teststrategie, Ergebnisse und Metriken: [`docs/testing.md`](docs/testing.md), AI-Code-Review: [`docs/code-review.md`](docs/code-review.md), behobene Fehler: [`docs/bug-fixes.md`](docs/bug-fixes.md).
 
 ## Hosting
 

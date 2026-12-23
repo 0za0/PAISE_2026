@@ -148,3 +148,9 @@ tools/gotestsum.exe.hash
 !packages/typescript/vendor/**/*.txt
 !tsc/testdata/submoduleAccepted.txt
 !tsc/testdata/submoduleTriaged.txt
+
+# Test artefacts (regenerate with npm run test:coverage / test:e2e / test:mutation)
+/reports/
+/test-results/
+/playwright-report/
+/.stryker-tmp/

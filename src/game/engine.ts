@@ -89,6 +89,12 @@ export function nextDebtThreshold(debt: number): DebtThreshold | null {
   return DEBT_THRESHOLDS.find((t) => t.min > debt) ?? null;
 }
 
+/** 0 = no penalty, 1 = first threshold, …, DEBT_THRESHOLDS.length = worst level. */
+export function debtLevel(debt: number): number {
+  const current = currentDebtThreshold(debt);
+  return current ? DEBT_THRESHOLDS.indexOf(current) + 1 : 0;
+}
+
 export function debtMultiplier(debt: number): number {
   return currentDebtThreshold(debt)?.multiplier ?? 1;
 }
@@ -247,7 +253,7 @@ export function click(state: GameState, now: number): GameState {
 }
 
 export function buyGenerator(state: GameState, id: GeneratorId, now: number): ActionResult {
-  if (!(id in GENERATOR_BY_ID)) return fail('UNKNOWN_GENERATOR');
+  if (!Object.hasOwn(GENERATOR_BY_ID, id)) return fail('UNKNOWN_GENERATOR');
   const s = advance(state, now);
   const price = generatorPrice(id, s.generators[id]);
   if (s.tokens < price) return fail('INSUFFICIENT_TOKENS');
@@ -261,8 +267,8 @@ export function buyGenerator(state: GameState, id: GeneratorId, now: number): Ac
 }
 
 export function buyUpgrade(state: GameState, id: UpgradeId, now: number): ActionResult {
+  if (!Object.hasOwn(UPGRADE_BY_ID, id)) return fail('UNKNOWN_UPGRADE');
   const upgrade = UPGRADE_BY_ID[id];
-  if (!upgrade) return fail('UNKNOWN_UPGRADE');
   if (state.upgrades.includes(id)) return fail('ALREADY_OWNED');
   const s = advance(state, now);
   if (s.tokens < upgrade.price) return fail('INSUFFICIENT_TOKENS');

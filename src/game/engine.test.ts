@@ -15,23 +15,10 @@ import {
   rawTps,
   startRefactor,
 } from './engine';
-import type { ActionResult, GameState, GeneratorId } from './types';
+import { HOUR, SECOND, T0, stateWith, unwrap } from '../../tests/helpers/fixtures';
+import type { GeneratorId } from './types';
 
-const T0 = 1_800_000_000_000;
-const SECOND = 1000;
-const HOUR = 3600 * SECOND;
-
-function stateWith(patch: Partial<GameState> = {}, generators: Partial<Record<GeneratorId, number>> = {}) {
-  const base = createInitialState(T0);
-  return { ...base, ...patch, generators: { ...base.generators, ...generators } };
-}
-
-function unwrap(result: ActionResult): GameState {
-  if (!result.ok) throw new Error(`Expected success, got ${result.error}`);
-  return result.state;
-}
-
-describe('clicking & upgrades', () => {
+describe('US-01 · clicking & upgrades', () => {
   it('earns 1 token per click initially and counts clicks', () => {
     const s = click(createInitialState(T0), T0);
     expect(s.tokens).toBe(1);
@@ -56,7 +43,7 @@ describe('clicking & upgrades', () => {
   });
 });
 
-describe('generators', () => {
+describe('US-02 · generators', () => {
   it('prices grow by ×1.15 per purchase, rounded up', () => {
     expect(generatorPrice('intern', 0)).toBe(15);
     expect(generatorPrice('intern', 1)).toBe(18); // 17.25
@@ -96,7 +83,7 @@ describe('generators', () => {
   });
 });
 
-describe('advance (passive production & debt)', () => {
+describe('US-02/US-03 · advance (passive production & debt)', () => {
   it('produces TPS × elapsed seconds and accrues debt', () => {
     const s = advance(stateWith({}, { junior: 2 }), T0 + 10 * SECOND);
     expect(s.tokens).toBeCloseTo(20);
@@ -138,7 +125,7 @@ describe('advance (passive production & debt)', () => {
   });
 });
 
-describe('refactoring sprint', () => {
+describe('US-03 · refactoring sprint', () => {
   it('halves debt immediately and halves production for 30 s', () => {
     const s = unwrap(startRefactor(stateWith({ debt: 600 }, { junior: 10 }), T0));
     expect(s.debt).toBe(300);
@@ -172,7 +159,7 @@ describe('refactoring sprint', () => {
   });
 });
 
-describe('offline progress', () => {
+describe('US-10 · offline progress', () => {
   it('credits TPS × offline time without adding debt', () => {
     const { state, report } = applyOfflineProgress(stateWith({ debt: 10 }, { junior: 3 }), T0 + HOUR);
     expect(report.earned).toBeCloseTo(3 * 3600);

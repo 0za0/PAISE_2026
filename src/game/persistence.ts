@@ -3,7 +3,7 @@
  * treated as untrusted: it is parsed, migrated and validated before use.
  */
 import { ACHIEVEMENTS, GENERATORS, SAVE, UPGRADES } from './config';
-import { SCHEMA_VERSION, createInitialState } from './engine';
+import { SCHEMA_VERSION, createInitialState, rebaseClock } from './engine';
 import type { AchievementId, GameState, GeneratorId, UpgradeId } from './types';
 
 export interface StorageLike {
@@ -93,6 +93,13 @@ const isNonNegativeNumber = (v: unknown): v is number =>
 
 const nonNegativeInt = (v: unknown): number => (isNonNegativeNumber(v) ? Math.floor(v) : 0);
 
+/**
+ * Upper bound for owned generators in a loaded save. Past ~5 070 units even the
+ * cheapest generator costs Infinity, so larger counts can only come from edited
+ * saves; uncapped, they overflow TPS to Infinity and turn tokens into NaN (bug B-04).
+ */
+export const MAX_GENERATOR_COUNT = 10_000;
+
 const timestampOrNull = (v: unknown): number | null => (isNonNegativeNumber(v) ? v : null);
 
 function knownIds<T extends string>(v: unknown, known: readonly T[]): T[] {
@@ -141,14 +148,17 @@ export function parseSave(raw: string): ParseResult {
   const base = createInitialState(lastSimulatedAt as number);
   const generators = { ...base.generators };
   if (isRecord(migrated.generators)) {
-    for (const id of GENERATOR_IDS) generators[id] = nonNegativeInt(migrated.generators[id]);
+    for (const id of GENERATOR_IDS) {
+      generators[id] = Math.min(nonNegativeInt(migrated.generators[id]), MAX_GENERATOR_COUNT);
+    }
   }
   const refactor = isRecord(migrated.refactor) ? migrated.refactor : {};
   const stats = isRecord(migrated.stats) ? migrated.stats : {};
 
-  return {
-    ok: true,
-    state: {
+  // rebaseClock clamps sprint timers to their designed length relative to the save's
+  // own clock, so a tampered or skewed timestamp cannot lock the sprint (bug B-03).
+  const state = rebaseClock(
+    {
       ...base,
       tokens: tokens as number,
       totalEarned: Math.max(totalEarned as number, tokens as number),
@@ -162,5 +172,7 @@ export function parseSave(raw: string): ParseResult {
       },
       stats: { clicks: nonNegativeInt(stats.clicks), refactors: nonNegativeInt(stats.refactors) },
     },
-  };
+    lastSimulatedAt as number,
+  );
+  return { ok: true, state };
 }
